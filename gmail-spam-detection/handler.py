@@ -228,17 +228,15 @@ def get_or_create_label(gmail_client, label_name, user_id='me'):
 
 def classify_email_content(prompt, content):
     full_prompt = f"{prompt}\n\nFrom: {content['from']}\nSubject: {content['subject']}\nBody:\n{content['body']}"
-    response = openAIClient.chat.completions.create(
-        model="gpt-3.5-turbo",
-        messages=[
-            {"role": "system", "content": "You are an assistant that classifies emails. Always respond with JSON."},
-            {"role": "user", "content": full_prompt}
-        ],
+    response = openAIClient.responses.create(
+        model="gpt-5.4-nano",
+        instructions="You are an assistant that classifies emails. Always respond with JSON.",
+        input=full_prompt,
         temperature=0.2,  # Low randomness for consistent output
-        max_tokens=300
+        max_output_tokens=300
     )
 
     try:
-        return json.loads(response.choices[0].message.content)
+        return json.loads(response.output_text)
     except json.JSONDecodeError as e:
         raise RuntimeError(f"Invalid JSON returned by model: {e}") from e
